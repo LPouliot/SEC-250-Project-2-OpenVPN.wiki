@@ -249,21 +249,125 @@ sudo cp /tmp/{server.crt,ca.crt} /etc/openvpn/server
 
 ### `Configuring OpenVPN Cryptographic Material`
 
+For an additional layer of security, add an extra shared secret key that the server and all clients will use with OpenVPN’s tls-crypt directive. This option is used to obfuscate the TLS certificate that is used when a server and client connect to each other initially. It is also used by the OpenVPN server to perform quick checks on incoming packets.
 
+To generate the tls-crypt pre-shared key, run the following on the OpenVPN server in the ~/easy-rsa directory
 
+```
+cd ~/easy-rsa
+openvpn --genkey --secret ta.key
+```
 
+The result will be a file called ta.key. Copy it to the /etc/openvpn/server/ directory
 
+```
+sudo cp ta.key /etc/openvpn/server
+```
 
+### `Generating a Client Certificate and Key Pair`
 
+Generate a single client key and certificate pair for this guide. If there is more than one client, repeat this process for each one. There will need to pass a unique name value to the script for every client. The first certificate/key pair is referred to as _client1_.
 
+Create a directory structure within the home directory to store the client certificate and key files.
 
+```
+mkdir -p ~/client-configs/keys
+```
 
+lock down its permissions now as a security measure
 
+```
+chmod -R 700 ~/client-configs
+```
 
+Navigate back to the EasyRSA directory and run the easyrsa script with the gen-req and nopass options, along with the common name for the client
 
+```
+cd ~/easy-rsa
+./easyrsa gen-req client1 nopass
+```
 
+Press ENTER to confirm the common name. Then, copy the client1.key file to the ~/client-configs/keys/ directory.
 
+```
+cp pki/private/client1.key ~/client-configs/keys/
+```
 
+Transfer the client1.req file to the CA Server using a secure method
+
+```
+scp pki/reqs/client1.req [user]@[mgmt01-IP]:/tmp
+```
+
+## `On MGMT01 VM`
+
+Navigate to the EasyRSA directory and import the certificate request
+
+```
+cd ~/easy-rsa
+./easyrsa import-req /tmp/client1.req client1
+```
+
+Output
+
+![image](https://github.com/user-attachments/assets/0ee3a240-9370-4cb5-9c53-03908133f74b)
+
+Sign the request the same way as the server, be sure to specify the client request type instead.
+* Make sure to say yes when asked for the confirmation
+
+```
+./easyrsa sign-req client client1
+```
+
+Output 
+
+![image](https://github.com/user-attachments/assets/714865ab-aa6c-4b25-a9a9-b3b6798d9559)
+
+This will create a client certificate file named client1.crt. Transfer this file back to the server
+
+```
+scp pki/issued/client1.crt [user]@[Jump IP]:/tmp
+```
+
+## `On Jump VM`
+
+Copy the client certificate to the ~/client-configs/keys/ directory
+
+```
+cp /tmp/client1.crt ~/client-configs/keys/
+```
+
+Copy the ca.crt and ta.key files to the ~/client-configs/keys/ directory as well, and set the appropriate permissions for the sudo user
+
+```
+cp ~/easy-rsa/ta.key ~/client-configs/keys/
+sudo cp /etc/openvpn/server/ca.crt ~/client-configs/keys/
+sudo chown [user].[user] ~/client-configs/keys/*
+```
+
+### `Configuring OpenVPN`
+
+Copy the sample server.conf file as a starting point for the configuration file:
+
+```
+sudo cp /usr/share/doc/openvpn/examples/sample-config-files/server.conf /etc/openvpn/server/
+```
+
+Open the new file
+
+```
+sudo nano /etc/openvpn/server/server.conf
+```
+
+Find the HMAC section of the configuration by searching for the tls-auth directive. This line will be enabled by default. Comment it out by adding a ; to the beginning of the line. Then add a new line after it containing the value tls-crypt ta.key only
+
+![image](https://github.com/user-attachments/assets/25b9cca9-7b94-44a2-8d9d-56761ac9ab58)
+
+Find the section on cryptographic ciphers by looking for the cipher lines. The default value is set to AES-256-CBC, however, the AES-256-GCM cipher offers a better level of encryption, performance, and is well supported in up-to-date OpenVPN clients. Comment out the default value by adding a ; sign to the beginning of this line, and then add another line after it containing the updated value of AES-256-GCM
+
+![image](https://github.com/user-attachments/assets/25d4cdb9-ded6-493a-9b75-ebde547f934f)
+
+Right under the added line, add an auth directive to select the HMAC message digest algorithm.
 
 
 
