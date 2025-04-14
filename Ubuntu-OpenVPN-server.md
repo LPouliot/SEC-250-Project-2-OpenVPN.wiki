@@ -364,11 +364,17 @@ Find the HMAC section of the configuration by searching for the tls-auth directi
 ![image](https://github.com/user-attachments/assets/25b9cca9-7b94-44a2-8d9d-56761ac9ab58)
 
 Find the section on cryptographic ciphers by looking for the cipher lines. The default value is set to AES-256-CBC, however, the AES-256-GCM cipher offers a better level of encryption, performance, and is well supported in up-to-date OpenVPN clients. Comment out the default value by adding a ; sign to the beginning of this line, and then add another line after it containing the updated value of AES-256-GCM
+* Right under the added line, add an auth directive to select the HMAC message digest algorithm.
 
-![image](https://github.com/user-attachments/assets/25d4cdb9-ded6-493a-9b75-ebde547f934f)
+![image](https://github.com/user-attachments/assets/5802c8d6-a3a6-4b13-ae2a-f7992adec2e5)
 
-Right under the added line, add an auth directive to select the HMAC message digest algorithm.
+Find the line containing a dh directive, which defines Diffie-Hellman parameters. Since the certificates are configured to use Elliptic Curve Cryptography, there is no need for a Diffie-Hellman seed file. Comment out the existing line that looks like dh dh2048.pem or dh dh.pem. The filename for the Diffie-Hellman key may be different than what is listed in the example server configuration file. Then add a line after it with the contents dh none
 
+![image](https://github.com/user-attachments/assets/03ae307b-9cca-45f0-91cb-0d15da34d4c7)
+
+OpenVPN should run with no privileges once it has started, to run with a user nobody and group nogroup. To enable this, find and uncomment the user nobody and group nogroup lines by removing the ; sign from the beginning of each line
+
+![image](https://github.com/user-attachments/assets/22095262-b5cd-471a-813f-e6412e3c87d7)
 
 
 
