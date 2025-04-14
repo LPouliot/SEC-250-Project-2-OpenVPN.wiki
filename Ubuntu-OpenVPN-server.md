@@ -122,7 +122,7 @@ mkdir ~/easy-rsa
 ```
 
 Create a symlink from the easyrsa script that the package installed into the ~/easy-rsa directory
-* This tutorial adopts a symlink approach. As a result, any updates to the easy-rsa package will be automatically reflected in the PKI’s scripts.
+* This adopts a symlink approach. As a result, any updates to the easy-rsa package will be automatically reflected in the PKI’s scripts.
 
 ```
 ln -s /usr/share/easy-rsa/* ~/easy-rsa/
