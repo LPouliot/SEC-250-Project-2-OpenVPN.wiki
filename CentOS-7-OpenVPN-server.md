@@ -1,0 +1,8 @@
+My jump was on a Centos 7, so this is the documentation for installing an OpenVPN server on Centos 7
+
+To start with, I needed to create a blanket allow-all rule on the DMZ-to-WAN firewall to allow Jump to download and install updates and packages
+
+<img width="622" alt="Screenshot 2025-04-14 at 12 06 50 PM" src="https://github.com/user-attachments/assets/4ad1285e-bc70-45c1-b815-05b8c2415b1d" />
+
+I followed this tutorial, but I will also document everything I do: https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-centos-7
+
