@@ -92,8 +92,6 @@ There are two important files — ~/easy-rsa/pki/ca.crt and ~/easy-rsa/pki/priva
 
 ## `On Edge VM`
 
-## Installing OpenVPN on Jump 
-
 Create a blanket allow-all rule on the LAN-to-WAN firewall to allow Jump to download and install updates and packages
 
 ```
@@ -105,6 +103,8 @@ set firewall name LAN-to-WAN rule 999 source address [Jump IP]
 ![image](https://github.com/user-attachments/assets/136ad32a-c503-4f28-ba98-5212b28a3153)
 
 ## `On Jump VM`
+
+## Installing OpenVPN on Jump 
 
 ### `Installing OpenVPN and Easy-RSA`
 
