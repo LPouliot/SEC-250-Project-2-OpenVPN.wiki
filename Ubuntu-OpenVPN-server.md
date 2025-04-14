@@ -2,7 +2,9 @@
 
 ## Create Snapshots First!!
 
-## Set Up and Configure a Certificate Authority On Mgmt01 (Ubuntu 22.04)
+## Set Up and Configure a Certificate Authority (Ubuntu 22.04)
+
+## `On Mgmt01 VM`
 
 A Certificate Authority (CA) is an entity responsible for issuing digital certificates to verify identities on the internet.
 
@@ -156,23 +158,96 @@ set_var EASYRSA_ALGO "ec"
 set_var EASYRSA_DIGEST "sha512"
 ```
 
-After the vars file, proceed with creating the PKI directory. To do so, run the easyrsa script with the _init-pki_ option. Although you already ran this command on the CA server as part of the prerequisites, it’s necessary to run it here because your OpenVPN server and CA server have separate PKI directories
+After the vars file, proceed with creating the PKI directory. To do so, run the easyrsa script with the _init-pki_ option. This command was already run on the CA server as part of the prerequisites, it’s necessary to run it here because the OpenVPN server and CA server have separate PKI directories
 
 ```
 ./easyrsa init-pki
 ```
 
+What should be seen after the command
+
+![image](https://github.com/user-attachments/assets/699978fc-e05e-4e56-8948-743d3ede5942)
+
+There is no need to create a Certificate Authority. The CA server is solely responsible for validating and signing certificates. The PKI on the VPN server is only used as a convenient and centralized place to store certificate requests and public certificates.
+
+### `Creating an OpenVPN Server Certificate Request and Private Key`
+
+The OpenVPN server has all the prerequisites installed, the next step is to generate a private key and Certificate Signing Request (CSR) on the OpenVPN server. After that, the request is sent over to the CA to be signed, creating the required certificate. Then, transfer it back to the OpenVPN server and install it for the server to use.
+
+Navigate to the ~/easy-rsa directory on  the OpenVPN Server
+
+```
+cd ~/easy-rsa
+```
+
+Call the easyrsa with the gen-req option followed by a Common Name (CN) for the machine.
+
+```
+./easyrsa gen-req server nopass
+```
+
+Output 
+
+![image](https://github.com/user-attachments/assets/e65a2b1b-494a-4748-b95e-7888d5bc2d05)
+
+This will create a private key for the server and a certificate request file called server.req. Copy the server key to the /etc/openvpn/server directory
+
+```
+sudo cp /home/[user]/easy-rsa/pki/private/server.key /etc/openvpn/server/
+```
+
+### `Signing the OpenVPN Server’s Certificate Request`
+
+The CA server needs to know about the server certificate and validate it. Once the CA validates and relays the certificate back to the OpenVPN server, clients that trust the CA will be able to trust the OpenVPN server as well.
+
+On the OpenVPN server, use the SCP method to copy the server.req certificate request to the CA server for signing:
+
+```
+scp /home/[user]/easy-rsa/pki/reqs/server.req [user]@[mgmt01-IP]:/tmp
+```
+
+## `On Mgmt01 VM`
+
+cd to the ~/easy-rsa directory where the PK was created, and then import the certificate request using the easyrsa script
+
+```
+cd ~/easy-rsa
+./easyrsa import-req /tmp/server.req server
+```
+
+Output 
+
+![image](https://github.com/user-attachments/assets/12460354-a083-4b82-8b6a-9cf05ca352ff)
+
+Sign the request by running the easyrsa script with the sign-req option, followed by the request type and the Common Name. Be sure to use the server request type.
+
+```
+./easyrsa sign-req server server
+```
+
+There is a prompt to verify that the request comes from a trusted source. Type yes then press ENTER to confirm
+
+![image](https://github.com/user-attachments/assets/0cd9a2fb-829c-4e29-9528-a8927a00d282)
+
+As a result, there should be a signed OpenVPN server’s certificate request using the CA server’s private key. The resulting server.crt file contains the OpenVPN server’s public encryption key, as well as a signature from the CA server.
 
 
+To finish configuring the certificates, copy the server.crt and ca.crt files from the CA server to the OpenVPN server
 
+```
+scp pki/issued/server.crt [user]@[Jump IP]:/tmp
+scp pki/ca.crt [user]@[Jump IP]:/tmp
+```
 
+## `On Jump VM`
 
+Copy the files from /tmp to /etc/openvpn/server
 
+```
+sudo cp /tmp/{server.crt,ca.crt} /etc/openvpn/server
+```
 
-
-
-
-
+### `Configuring OpenVPN Cryptographic Material`
 
 
 
