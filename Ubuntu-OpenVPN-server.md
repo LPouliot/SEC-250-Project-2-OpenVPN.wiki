@@ -1,8 +1,17 @@
 # [Set Up and Configure an OpenVPN Server on Ubuntu 22.04](https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-ubuntu-22-04)
 
-## Installing OpenVPN on Jump 
-
 ## Create Snapshots First!!
+
+
+
+
+
+
+
+
+
+
+## Installing OpenVPN on Jump 
 
 ### `On Edge`
 
@@ -66,7 +75,15 @@ set_var EASYRSA_ALGO "ec"
 set_var EASYRSA_DIGEST "sha512"
 ```
 
-After the vars file, proceed with creating the PKI directory. To do so, run the easyrsa script with the init-pki option. Although you already ran this command on the CA server as part of the prerequisites, it’s necessary to run it here because your OpenVPN server and CA server have separate PKI directories
+After the vars file, proceed with creating the PKI directory. To do so, run the easyrsa script with the _init-pki_ option. Although you already ran this command on the CA server as part of the prerequisites, it’s necessary to run it here because your OpenVPN server and CA server have separate PKI directories
+
+```
+./easyrsa init-pki
+```
+
+
+
+
 
 
 
