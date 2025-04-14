@@ -50,12 +50,29 @@ chmod 700 ~/easy-rsa
 
 Before the OpenVPN server’s private key and certificate can be created, there needs to be a local Public Key Infrastructure directory on the OpenVPN server. This directory will be used to manage the server and clients’ certificate requests instead of making them directly on the CA server.
 
-To build a PKI directory on the OpenVPN server, it needs to populate a file called _vars_ with some default values. First, _cd_ into the _easy-rsa_ directory, then create and edit the _vars_ file using nano or the preferred text editor.
+To build a PKI directory on the OpenVPN server, it needs to populate a file called _vars_ with some default values. First, _cd_ into the _easy-rsa_ directory, then create and edit the _vars_ file using nano or a preferred text editor.
 
 ```
 cd ~/easy-rsa
 nano vars
 ```
+
+Once the file is opened, paste in the following two lines
+* These are the only two lines that are needed in this vars file on the OpenVPN server since it will not be used as a Certificate Authority. They will ensure that your private keys and certificate requests are configured to use modern Elliptic Curve Cryptography (ECC) to generate keys and secure signatures for clients and OpenVPN server.
+* When a client and server attempt to establish a shared symmetric key, they can use Elliptic Curve algorithms to do their exchange. Using ECC for a key exchange is significantly faster than using plain Diffie-Hellman with the classic RSA algorithm since the numbers are much smaller and the computations are faster.
+
+```
+set_var EASYRSA_ALGO "ec"
+set_var EASYRSA_DIGEST "sha512"
+```
+
+After the vars file, proceed with creating the PKI directory. To do so, run the easyrsa script with the init-pki option. Although you already ran this command on the CA server as part of the prerequisites, it’s necessary to run it here because your OpenVPN server and CA server have separate PKI directories
+
+
+
+
+
+
 
 
 
