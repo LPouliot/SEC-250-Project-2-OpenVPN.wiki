@@ -9,3 +9,6 @@ I followed this tutorial, but I will also document everything I do: https://www.
 Getting the sample config file to the right spot:
  - `sudo cp /usr/share/doc/openvpn-2.4.12/sample/sample-config-files/server.conf /etc/openvpn`
 
+In the sample config, set the DNS server to the edge firewall:
+ - `push "dhcp-option DNS 172.16.150.2"` - I might need to change this later as I don't know if this is the correct address
+
