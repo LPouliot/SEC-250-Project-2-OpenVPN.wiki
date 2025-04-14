@@ -12,3 +12,12 @@ Getting the sample config file to the right spot:
 In the sample config, set the DNS server to the edge firewall:
  - `push "dhcp-option DNS 172.16.150.2"` - I might need to change this later as I don't know if this is the correct address
 
+## Firewall on Jump
+
+<img width="688" alt="Screenshot 2025-04-14 at 1 34 53 PM" src="https://github.com/user-attachments/assets/03bf6ce1-dc03-45fd-925d-0236f9b94b54" />
+
+sudo firewall-cmd --zone=public --add-service openvpn
+sudo firewall-cmd --zone=public --add-service openvpn --permanent
+
+Check the services in that zone
+ - `sudo firewall-cmd --list-services --zone=public`
