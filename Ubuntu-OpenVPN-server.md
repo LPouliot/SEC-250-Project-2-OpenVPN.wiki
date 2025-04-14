@@ -1,14 +1,94 @@
-# [Set Up and Configure an OpenVPN Server on Ubuntu 22.04](https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-ubuntu-22-04)
+# [Set Up and Configure an OpenVPN Server on Jump (Ubuntu 22.04)](https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-ubuntu-22-04)
 
 ## Create Snapshots First!!
 
+## Set Up and Configure a Certificate Authority On Mgmt01 (Ubuntu 22.04)
+
+A Certificate Authority (CA) is an entity responsible for issuing digital certificates to verify identities on the internet.
+
+Building a private Certificate Authority will enable configuring, testing, and running programs that require encrypted connections between a client and a server. Private CA  can issue certificates for users, servers, or individual programs and services within the infrastructure.
+
+Install the easy-rsa set of scripts on the CA Server. easy-rsa is a Certificate Authority management tool that will be used to generate a private key and public root certificate, which will then be used to sign requests from clients and servers that will rely on the CA.
+
+```
+sudo apt update
+sudo apt install easy-rsa
+```
+
+### `Preparing a Public Key Infrastructure Directory`
+
+It is time to create a skeleton Public Key Infrastructure (PKI) on the CA Server. Ensure login is the non-root user and create an easy-rsa directory. **Do not use sudo to run** any of the following commands since the normal user should manage and interact with the CA without elevated privileges.
+
+```
+mkdir ~/easy-rsa
+```
+
+This will create a new directory called easy-rsa in the home folder. Use this directory to create symbolic links pointing to the easy-rsa package files. These files are located in the /usr/share/easy-rsa folder on the CA Server.
+* Create the symlinks with the ln command
+
+```
+ln -s /usr/share/easy-rsa/* ~/easy-rsa/
+```
+
+To restrict access to the new PKI directory, ensure that only the owner can access it using the chmod command
+
+```
+chmod 700 /home/[user]/easy-rsa
+```
+
+Initialize the PKI inside the easy-rsa directory:
+
+```
+cd ~/easy-rsa
+./easyrsa init-pki
+```
+
+What should pop up once that is done:
+
+![image](https://github.com/user-attachments/assets/6501c71d-1c52-4e33-81c5-80a1098f0f75)
+
+### `Creating a Certificate Authority`
+
+Before creating the CA’s private key and certificate, create and populate a file called vars with some default values. First, cd into the easy-rsa directory, then create and edit the vars file with nano or a preferred text editor
+
+```
+cd ~/easy-rsa
+nano vars
+```
+
+Paste in the following lines and edit each highlighted value to reflect organization info. The important part here is to ensure that none of the values are blank
+
+```
+~/easy-rsa/vars
+set_var EASYRSA_REQ_COUNTRY    "US"
+set_var EASYRSA_REQ_PROVINCE   "Vermont"
+set_var EASYRSA_REQ_CITY       "Burlington"
+set_var EASYRSA_REQ_ORG        "Lab9.2"
+set_var EASYRSA_REQ_EMAIL      "[Email]"
+set_var EASYRSA_REQ_OU         "Community"
+set_var EASYRSA_ALGO           "ec"
+set_var EASYRSA_DIGEST         "sha512"
+```
+
+To create the root public and private key pair for the Certificate Authority, run the ./easy-rsa command again, this time with the build-ca option
+* Include the nopass to avoid being prompted for a password every time 
+
+A question will pop up to confirm the Common Name (CN) for the CA. The CN is the name used to refer to this machine in the context of the Certificate Authority. Any string of characters can be entered for the CA’s Common Name but for simplicity’s sake, press ENTER to accept the default name.
+
+```
+./easyrsa build-ca nopass
+```
+
+Output of the command
+
+![image](https://github.com/user-attachments/assets/cc56e56c-7720-4ca5-8d76-e4f9e23aea02)
+
+There are two important files — ~/easy-rsa/pki/ca.crt and ~/easy-rsa/pki/private/ca.key — which make up the public and private components of a Certificate Authority
+* ca.crt is the CA’s public certificate file. Users, servers, and clients will use this certificate to verify that they are part of the same web of trust. 
+* ca.key is the private key that the CA uses to sign certificates for servers and clients.
 
 
-
-
-
-
-
+***
 
 
 ## Installing OpenVPN on Jump 
