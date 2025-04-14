@@ -6,3 +6,6 @@ To start with, I needed to create a blanket allow-all rule on the DMZ-to-WAN fir
 
 I followed this tutorial, but I will also document everything I do: https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-centos-7
 
+Getting the sample config file to the right spot:
+ - `sudo cp /usr/share/doc/openvpn-2.4.12/sample/sample-config-files/server.conf /etc/openvpn`
+
