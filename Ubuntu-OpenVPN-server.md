@@ -376,6 +376,61 @@ OpenVPN should run with no privileges once it has started, to run with a user no
 
 ![image](https://github.com/user-attachments/assets/22095262-b5cd-471a-813f-e6412e3c87d7)
 
+OpenVPN server uses port 1194 and the UDP protocol to accept client connections. To change the UDP protocol, find the proto line below the port line and change the protocol from udp to tcp.
+
+![image](https://github.com/user-attachments/assets/24bcde1a-cc66-4661-93f3-7337eeceb725)
+
+Now change the explicit-exit-notify directive’s value from 1 to 0, as this directive is only used by UDP. Find the explicit-exit-notify line at the end of the file and change the value to 0.
+
+![image](https://github.com/user-attachments/assets/f6b9c50b-2dd2-4e6d-ba6b-849f5b9c5d05)
+
+### `Adjusting the OpenVPN Server Networking Configuration`
+
+The server’s networking configuration needs to be changed so that OpenVPN can correctly route traffic through the VPN. The first of these is IP forwarding, for determining where IP traffic should be routed. This is essential to the VPN functionality that the server will provide.
+
+To adjust the OpenVPN server’s default IP forwarding setting, open the /etc/sysctl.conf file
+
+```
+sudo nano /etc/sysctl.conf
+```
+
+Add the following line at the bottom of the file
+
+```
+net.ipv4.ip_forward = 1
+```
+
+Save and close the file
+
+With this, the OpenVPN server will be able to forward incoming traffic from one ethernet device to another, makes sure the server can direct traffic from clients that connect on the virtual VPN interface out over its other physical ethernet devices, and will route all web traffic from the client via the server’s IP address, and the client’s public IP address will effectively be hidden.
+
+
+### `Firewall Configuration`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
