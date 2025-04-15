@@ -681,10 +681,13 @@ Get-Service OpenVPNService
 Start-Service OpenVPNService
 ```
 
-Still having trouble opening it
+Adding the Client1 file 
 
-![image](https://github.com/user-attachments/assets/a616c5d0-00a8-4fcb-834e-e40793efd038)
+![image](https://github.com/user-attachments/assets/b6cce04c-4b7f-4461-9aa4-1da67f14c94b)
 
+![image](https://github.com/user-attachments/assets/f999d435-f3a9-4839-8c85-258f934aed71)
+
+![image](https://github.com/user-attachments/assets/fe40540f-403b-497d-acae-72378a7c2392)
 
 ***
 
@@ -693,6 +696,9 @@ Still having trouble opening it
 ![image](https://github.com/user-attachments/assets/226fa974-b494-4b30-8474-111ad335c535)
 
 Keep getting an error `All TAP-Windows adapters on this system are currently in use`
+
+
+
 
 
 
