@@ -634,9 +634,20 @@ The OpenVPN connection will have the name client1.ovpn.
 Download the OpenVPN client application for Windows from [OpenVPN’s Downloads page](https://openvpn.net/index.php/open-source/downloads.html).
 * Microsoft Windows Server 2019 (64-bit)
 
+## `On fw-mgmt VM`
 
+### `Firewall Configuration`
 
+Need to allow the internet to reach mgmt02 to download OpenVPN
 
+This allows private IP addresses on the MGMT network (172.16.200.10) to be translated to the firewall's LAN IP (172.16.150.3) for external communication.
+
+```
+set nat source rule 100 description '"GMT to Internet"
+set nat source rule 100 outbound-interface eth0
+set nat source rule 100 source address 172.16.200.0/28
+set nat source rule 100 translation address masquerade
+```
 
 
 
