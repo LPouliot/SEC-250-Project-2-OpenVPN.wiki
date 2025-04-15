@@ -624,6 +624,33 @@ Output
 
 ![image](https://github.com/user-attachments/assets/7006df1e-952d-41db-8258-9805d42ad7c8)
 
+## `On fw-mgmt VM`
+
+### `Firewall Configuration`
+
+Need to allow the internet to reach mgmt02 to download OpenVPN
+
+This allows private IP addresses on the MGMT network (172.16.200.10) to be translated to the firewall's LAN IP (172.16.150.3) for external communication.
+
+```
+set nat source rule 100 description 'MGMT to Internet"
+set nat source rule 100 outbound-interface eth0
+set nat source rule 100 source address 172.16.200.0/28
+set nat source rule 100 translation address masquerade
+```
+
+![image](https://github.com/user-attachments/assets/17d344b2-1e50-47f8-8800-4df87bba4bfd)
+
+Add a new rule for Internet-bound traffic
+
+```
+set firewall name MGMT-to-LAN rule 30 action accept
+set firewall name MGMT-to-LAN rule 30 destination address 0.0.0.0/0
+set firewall name MGMT-to-LAN rule 30 state new enable
+```
+
+![image](https://github.com/user-attachments/assets/def9e6da-7360-4661-b305-dade7c4a86b4)
+
 
 ### `Installing the Client Configuration`
 
@@ -634,29 +661,28 @@ The OpenVPN connection will have the name client1.ovpn.
 Download the OpenVPN client application for Windows from [OpenVPN’s Downloads page](https://openvpn.net/index.php/open-source/downloads.html).
 * Microsoft Windows Server 2019 (64-bit)
 
-## `On fw-mgmt VM`
 
-### `Firewall Configuration`
+![image](https://github.com/user-attachments/assets/626e4de1-8c57-432d-a8ef-b4cdf59ebf27)
 
-Need to allow the internet to reach mgmt02 to download OpenVPN
+![image](https://github.com/user-attachments/assets/efce826b-b18b-47d5-8e4a-587a718416ac)
 
-This allows private IP addresses on the MGMT network (172.16.200.10) to be translated to the firewall's LAN IP (172.16.150.3) for external communication.
+After installing OpenVPN, copy the .ovpn file to `C:\Program Files\OpenVPN\config`
 
 ```
-set nat source rule 100 description '"GMT to Internet"
-set nat source rule 100 outbound-interface eth0
-set nat source rule 100 source address 172.16.200.0/28
-set nat source rule 100 translation address masquerade
+Move-Item -Path "C:\Users\lilyadmin\client1.ovpn" -Destination "C:\Program Files\OpenVPN\config"
 ```
 
+Now, start OpenVPNService to get it running
 
+```
+Get-Service OpenVPNService
 
+Start-Service OpenVPNService
+```
 
+Still having trouble opening it
 
-
-
-
-
+![image](https://github.com/user-attachments/assets/a616c5d0-00a8-4fcb-834e-e40793efd038)
 
 
 
