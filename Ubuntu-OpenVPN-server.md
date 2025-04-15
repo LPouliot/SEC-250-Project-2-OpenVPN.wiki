@@ -697,6 +697,18 @@ should now be green
 
 ***
 
+### `Connecting`
 
+Click the GUI and apply run as Administor 
+
+Launching the OpenVPN client application only puts the applet in the system tray so that it can connect and disconnect the VPN as needed; it does not actually make the VPN connection.
+
+Once OpenVPN is started, initiate a connection by going into the system tray applet and right-clicking on the OpenVPN applet icon. This opens the context menu. Select client1 at the top of the menu and choose Connect.
+
+A status window will open showing the log output while the connection is established, and a message will show once the client is connected.
+
+### `Disconnect`
+
+Go into the system tray applet, right-click the OpenVPN applet icon, select the client profile and click Disconnect.
 
 
