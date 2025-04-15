@@ -710,7 +710,7 @@ Then, to start the installer, go to \Users\[user]\Downloads\
 
 Then try and connect again 
 
-![image](https://github.com/user-attachments/assets/fe40540f-403b-497d-acae-72378a7c2392)
+![image](https://github.com/user-attachments/assets/b6cce04c-4b7f-4461-9aa4-1da67f14c94b)
 
 should now be green
 
