@@ -378,7 +378,7 @@ OpenVPN should run with no privileges once it has started, to run with a user no
 
 OpenVPN server uses port 1194 and the UDP protocol to accept client connections. To change the UDP protocol, find the proto line below the port line and change the protocol from udp to tcp.
 
-![image](https://github.com/user-attachments/assets/24bcde1a-cc66-4661-93f3-7337eeceb725)
+![image](https://github.com/user-attachments/assets/e7309dd1-46ef-40ac-8183-aa31301a4b40)
 
 Now change the explicit-exit-notify directive’s value from 1 to 0, as this directive is only used by UDP. Find the explicit-exit-notify line at the end of the file and change the value to 0.
 
