@@ -689,6 +689,11 @@ Adding the Client1 file
 
 ![image](https://github.com/user-attachments/assets/fe40540f-403b-497d-acae-72378a7c2392)
 
+Then try and connect OpenVPN
+
+![image](https://github.com/user-attachments/assets/fb7f2a8e-9811-4d8f-ba96-d282164f5cf7)
+
+
 ***
 
 ## Troubleshooting
@@ -710,7 +715,7 @@ Then, to start the installer, go to \Users\[user]\Downloads\
 
 Then try and connect again 
 
-![image](https://github.com/user-attachments/assets/b6cce04c-4b7f-4461-9aa4-1da67f14c94b)
+![image](https://github.com/user-attachments/assets/dce2203d-a637-440c-8211-a973b4bb1d78)
 
 should now be green
 
