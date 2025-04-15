@@ -402,6 +402,12 @@ net.ipv4.ip_forward = 1
 
 Save and close the file
 
+
+```
+sudo sysctl -w net.ipv4.ip_forward=1
+```
+
+
 With this, the OpenVPN server will be able to forward incoming traffic from one ethernet device to another, makes sure the server can direct traffic from clients that connect on the virtual VPN interface out over its other physical ethernet devices, and will route all web traffic from the client via the server’s IP address, and the client’s public IP address will effectively be hidden.
 
 
@@ -457,17 +463,176 @@ Double check that the OpenVPN service is active
 sudo systemctl status openvpn-server@server.service
 ```
 
+***
+
+## Troubleshooting 
+
+I kept getting an error whenever I tried to run the openvpn-server@server.service 
+
+![image](https://github.com/user-attachments/assets/cfb615cb-0d21-472a-a812-6d364cbe9beb)
+
+So I used the command below to check the systemd’s detailed log
+
+```
+sudo journalctl -u openvpn-server@server.service -b
+```
+
+Through this, I located the problem. The OpenVPN couldn’t find the group nobody. Without being able to drop privileges correctly, OpenVPN bails out for security reasons.
+
+![image](https://github.com/user-attachments/assets/e60e6de6-0b7b-4f0e-a181-2809c6cacd7e)
+
+I had to change the server.conf file and change the nobody group 
+
+```
+user nobody
+group nogroup
+```
+
+Then restart the service:
+
+```
+sudo systemctl restart openvpn-server@server
+
+```
+
+***
+
+```
+sudo systemctl status openvpn-server@server.service
+```
+
+![image](https://github.com/user-attachments/assets/b9c4a1ab-16cd-44a5-bcbc-807a58c10514)
+
+### `Creating the Client Configuration Infrastructure`
+
+Creating configuration files for OpenVPN clients can be somewhat involved, as every client must have its own config and each must align with the settings outlined in the server’s configuration file. First, create a “base” configuration file then build a script which will allow the generation of unique client config files, certificates, and keys as needed.
+
+Create a new directory that will store client configuration files within the client-configs
+
+```
+mkdir -p ~/client-configs/files
+```
+
+Copy an example client configuration file into the client-configs directory to use as the base configuration
+
+```
+cp /usr/share/doc/openvpn/examples/sample-config-files/client.conf ~/client-configs/base.conf
+```
+
+Open this new file
+
+```
+nano ~/client-configs/base.conf
+```
+
+Locate the remote directive. This points the client to the OpenVPN server address, the public IP address of the OpenVPN server.
+
+![image](https://github.com/user-attachments/assets/bdb3573d-7aa4-4eae-b395-f7775539a419)
+
+Be sure that the protocol matches the value being used in the server configuration
+
+![image](https://github.com/user-attachments/assets/f2205d66-c5f8-46d5-944f-14a79ce7d771)
+
+Uncomment the user and group directives by removing the ; sign at the beginning of each line
+
+![image](https://github.com/user-attachments/assets/678c27c8-a66b-4d62-b230-431483035456)
+
+Find the directives that set the ca, cert, and key. Comment out these directives
+
+![image](https://github.com/user-attachments/assets/2be05c91-08b1-414c-8738-017a54efc3fc)
+
+Comment out the tls-auth directive, as the add ta.key will be added directly into the client configuration file. The server is set up to use tls-crypt instead.
+
+![image](https://github.com/user-attachments/assets/6eac1a0a-ff1f-487e-94b7-242f76fef1fe)
+
+Mirror the cipher and auth settings that were set in the /etc/openvpn/server/server.conf file
+
+![image](https://github.com/user-attachments/assets/b9b8f0a4-c01d-434a-b32c-3ad1643bc187)
+
+Add the key-direction directive somewhere in the file. This must set this to “1” for the VPN to function correctly on the client machine
+
+![image](https://github.com/user-attachments/assets/ca83e60d-d1c2-4c9b-b981-4df500b7a41f)
+
+Add a few commented out lines to handle various methods that Linux based VPN clients will use for DNS resolution. Add two similar, but separate sets of commented out lines. 
+* The first set is for clients that do not use systemd-resolved to manage DNS. These clients rely on the resolvconf utility to update DNS information for Linux clients.
+
+![image](https://github.com/user-attachments/assets/33d2caa3-e36d-4b8e-b870-1bc77b2e18c7)
+
+Now add another set of lines for clients that use systemd-resolved for DNS resolution
+
+![image](https://github.com/user-attachments/assets/b551daa7-be2f-446a-ae33-66284136a981)
+
+Save and close the file when you are finished.
+
+Later, it will be determined how DNS resolution works on Linux clients and which section to uncomment.
+
+Create a script that will compile the base configuration with the relevant certificate, key, and encryption files and then place the generated configuration in the ~/client-configs/files directory. Open a new file called make_config.sh within the ~/client-configs directory
+
+```
+nano ~/client-configs/make_config.sh
+```
+
+Add the following content
+
+![image](https://github.com/user-attachments/assets/a23a3609-ff56-4f8b-a3dd-9346ac4306d9)
+
+Save and close the file
+
+Mark this file as executable
+
+```
+chmod 700 ~/client-configs/make_config.sh
+```
+
+This script will make a copy of the base.conf file, collect all the certificate and key files for the client, extract their contents, append them to the copy of the base configuration file, and export all of this content into a new client configuration file.
+* Rather than having to manage the client’s configuration, certificate, and key files separately, all the required information is stored in one place.
+* If there ever is a need to add a client in the future, run this script to quickly create a new config file and ensure that all the important information is stored in a single, easy-to-access location.
+* * Will need to generate new keys and certificates for it before the script can be run
 
 
+### `Generating Client Configurations`
+
+Already created a client certificate and key named client1.crt and client1.key. With that, generate a config file for these credentials by moving into the ~/client-configs directory and running the recently made script at the end of the previous step
+
+```
+cd ~/client-configs
+./make_config.sh client1
+```
+
+This will create a file named client1.ovpn in your ~/client-configs/files directory
+
+```
+ls ~/client-configs/files
+```
+
+Output
+
+![image](https://github.com/user-attachments/assets/1db9aee3-92bd-4f7d-8cca-c3c4014800fc)
+
+This file needs to be transferred to the device planned to use as the client.
+* Which would be mgmt02
+
+A dependable and secure method is to use SFTP (SSH file transfer protocol) or SCP (Secure Copy) on the backend. This will transport the client’s VPN authentication files over an encrypted connection.
+
+Since powershell is being used, the command is going to look a little different
+
+```
+sftp [user]@[Jump IP]:client-configs/files/client1.ovpn C:\Users\[client user]\
+```
+
+Output
+
+![image](https://github.com/user-attachments/assets/7006df1e-952d-41db-8258-9805d42ad7c8)
 
 
+### `Installing the Client Configuration`
 
+The OpenVPN connection will have the name client1.ovpn. 
 
+### Windows
 
-
-
-
-
+Download the OpenVPN client application for Windows from [OpenVPN’s Downloads page](https://openvpn.net/index.php/open-source/downloads.html).
+* Microsoft Windows Server 2019 (64-bit)
 
 
 
