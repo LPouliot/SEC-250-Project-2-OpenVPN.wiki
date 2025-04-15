@@ -612,6 +612,8 @@ Output
 This file needs to be transferred to the device planned to use as the client.
 * Which would be mgmt02
 
+## `On Mgmt02 VM`
+
 A dependable and secure method is to use SFTP (SSH file transfer protocol) or SCP (Secure Copy) on the backend. This will transport the client’s VPN authentication files over an encrypted connection.
 
 Since powershell is being used, the command is going to look a little different
