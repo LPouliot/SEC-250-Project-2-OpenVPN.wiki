@@ -644,7 +644,7 @@ Download the OpenVPN client application for Windows from [OpenVPN’s Downloads 
 After installing OpenVPN, copy the .ovpn file to `C:\Program Files\OpenVPN\config`
 
 ```
-Move-Item -Path "C:\Users\lilyadmin\client1.ovpn" -Destination "C:\Program Files\OpenVPN\config"
+Move-Item -Path "C:\Users\[client user]\client1.ovpn" -Destination "C:\Program Files\OpenVPN\config"
 ```
 
 Now, start OpenVPNService to get it running
@@ -683,7 +683,7 @@ Had to install TAP-Windows for OpenVPN
 Invoke-WebRequest -Uri "https://swupdate.openvpn.org/community/releases/tap-windows-9.21.2.exe" -OutFile "C:\Users\[user]\Downloads\tap-windows-9.21.2.exe"
 ```
 
-Then, to start the installer, go to \Users\[user]\Downloads\
+Then, to start the installer, go to \Users\[client user]\Downloads\
 * Find tap-windows-9.21.2.exe
 * Click on it to run Administrator before installing 
 
