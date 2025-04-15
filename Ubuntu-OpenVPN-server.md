@@ -411,27 +411,27 @@ sudo sysctl -w net.ipv4.ip_forward=1
 With this, the OpenVPN server will be able to forward incoming traffic from one ethernet device to another, makes sure the server can direct traffic from clients that connect on the virtual VPN interface out over its other physical ethernet devices, and will route all web traffic from the client via the server’s IP address, and the client’s public IP address will effectively be hidden.
 
 
-## `On fw-mgmt VM`
+## `On edge VM`
 
 ### `Firewall Configuration`
 
 ```
-set firewall name LAN-to-MGMT rule 100 action accept
-set firewall name LAN-to-MGMT rule 100 description "allow 1194/tcp from LAN to MGMT02"
-set firewall name LAN-to-MGMT rule 100 destination port 1194
-set firewall name LAN-to-MGMT rule 100 destination address 172.16.200.10
-set firewall name LAN-to-MGMT rule 100 protocol tcp
+set firewall name LAN-to-WAN rule 100 action accept
+set firewall name LAN-to-WAN rule 100 description "allow 1194/tcp from LAN to Traveler"
+set firewall name LAN-to-WAN rule 100 destination port 1194
+set firewall name LAN-to-WAN rule 100 destination address 10.0.17.40
+set firewall name LAN-to-Wan rule 100 protocol tcp
 ```
 
 ![image](https://github.com/user-attachments/assets/009377e9-ae30-4357-83cd-301e261f7173)
 
 ```
-set firewall name MGMT-to-LAN rule 100 action accept
-set firewall name MGMT-to-LAN rule 100 description "Allow OpenVPN from MGMT02 to Jump"
-set firewall name MGMT-to-LAN rule 100 destination address 172.16.150.12
-set firewall name MGMT-to-LAN rule 100 destination port 1194
-set firewall name MGMT-to-LAN rule 100 protocol tcp
-set firewall name MGMT-to-LAN rule 100 source address 172.16.200.10
+set firewall name WAN-to-LAN rule 100 action accept
+set firewall name WAN-to-LAN rule 100 description "Allow OpenVPN from Traveler to Jump"
+set firewall name WAN-to-LAN rule 100 destination address 172.16.150.12
+set firewall name WAN-to-LAN rule 100 destination port 1194
+set firewall name WAN-to-LAN rule 100 protocol tcp
+set firewall name WAN-to-LAN rule 100 source address 10.0.17.40
 ```
 
 ![image](https://github.com/user-attachments/assets/7ca05249-22d1-4a63-bbbf-57680a6cff03)
@@ -610,9 +610,9 @@ Output
 ![image](https://github.com/user-attachments/assets/1db9aee3-92bd-4f7d-8cca-c3c4014800fc)
 
 This file needs to be transferred to the device planned to use as the client.
-* Which would be mgmt02
+* Which would be Traveler
 
-## `On Mgmt02 VM`
+## `On Traveler VM`
 
 A dependable and secure method is to use SFTP (SSH file transfer protocol) or SCP (Secure Copy) on the backend. This will transport the client’s VPN authentication files over an encrypted connection.
 
@@ -626,34 +626,7 @@ Output
 
 ![image](https://github.com/user-attachments/assets/7006df1e-952d-41db-8258-9805d42ad7c8)
 
-## `On fw-mgmt VM`
-
-### `Firewall Configuration`
-
-Need to allow the internet to reach mgmt02 to download OpenVPN
-
-This allows private IP addresses on the MGMT network (172.16.200.10) to be translated to the firewall's LAN IP (172.16.150.3) for external communication.
-
-```
-set nat source rule 100 description 'MGMT to Internet"
-set nat source rule 100 outbound-interface eth0
-set nat source rule 100 source address 172.16.200.0/28
-set nat source rule 100 translation address masquerade
-```
-
-![image](https://github.com/user-attachments/assets/17d344b2-1e50-47f8-8800-4df87bba4bfd)
-
-Add a new rule for Internet-bound traffic
-
-```
-set firewall name MGMT-to-LAN rule 30 action accept
-set firewall name MGMT-to-LAN rule 30 destination address 0.0.0.0/0
-set firewall name MGMT-to-LAN rule 30 state new enable
-```
-
-![image](https://github.com/user-attachments/assets/def9e6da-7360-4661-b305-dade7c4a86b4)
-
-## `On Mgmt02 VM`
+## `On Traveler VM`
 
 ### `Installing the Client Configuration`
 
