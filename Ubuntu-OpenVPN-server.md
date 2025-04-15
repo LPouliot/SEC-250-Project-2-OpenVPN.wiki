@@ -697,8 +697,24 @@ Adding the Client1 file
 
 Keep getting an error `All TAP-Windows adapters on this system are currently in use`
 
+Had to install TAP-Windows for OpenVPN 
+* The Installation for tap 9.21.2 on powershell and placing it within the downloads folder
 
+```
+Invoke-WebRequest -Uri "https://swupdate.openvpn.org/community/releases/tap-windows-9.21.2.exe" -OutFile "C:\Users\[user]\Downloads\tap-windows-9.21.2.exe"
+```
 
+Then, to start the installer, go to \Users\[user]\Downloads\
+* Find tap-windows-9.21.2.exe
+* Click on it to run Administrator before installing 
+
+Then try and connect again 
+
+![image](https://github.com/user-attachments/assets/fe40540f-403b-497d-acae-72378a7c2392)
+
+should now be green
+
+![image](https://github.com/user-attachments/assets/b8ced458-b3ce-43c5-86a0-e85b4d8f0883)
 
 
 
