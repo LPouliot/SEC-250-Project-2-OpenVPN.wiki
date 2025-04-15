@@ -423,7 +423,6 @@ set firewall name LAN-to-WAN rule 100 destination address 10.0.17.40
 set firewall name LAN-to-Wan rule 100 protocol tcp
 ```
 
-![image](https://github.com/user-attachments/assets/009377e9-ae30-4357-83cd-301e261f7173)
 
 ```
 set firewall name WAN-to-LAN rule 100 action accept
@@ -434,7 +433,6 @@ set firewall name WAN-to-LAN rule 100 protocol tcp
 set firewall name WAN-to-LAN rule 100 source address 10.0.17.40
 ```
 
-![image](https://github.com/user-attachments/assets/7ca05249-22d1-4a63-bbbf-57680a6cff03)
 
 
 ## `On the Jump VM`
