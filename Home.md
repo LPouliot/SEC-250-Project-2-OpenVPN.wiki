@@ -18,8 +18,8 @@ The purpose of this project is to establish a secure and efficient remote access
 # Project Deliverables 
 
 ### Documentation Article on VPN Solution
-* OpenVPN on Ubuntu 
-* OpenVPN on CentOS
+* CentOS 7 OpenVPN Server
+* Ubuntu OpenVPN Server
 
 ### Video Demonstration
 
