@@ -662,9 +662,10 @@ Download the OpenVPN client application for Windows from [OpenVPN’s Downloads 
 * Microsoft Windows Server 2019 (64-bit)
 
 
-![image](https://github.com/user-attachments/assets/626e4de1-8c57-432d-a8ef-b4cdf59ebf27)
+![image](https://github.com/user-attachments/assets/447fc996-4967-406d-9f46-e1d8c8173044)
 
-![image](https://github.com/user-attachments/assets/efce826b-b18b-47d5-8e4a-587a718416ac)
+![image](https://github.com/user-attachments/assets/f62c7da7-8288-4d7a-bc53-0ff210be49a8)
+
 
 After installing OpenVPN, copy the .ovpn file to `C:\Program Files\OpenVPN\config`
 
