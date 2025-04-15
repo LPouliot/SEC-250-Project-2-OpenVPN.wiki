@@ -685,6 +685,14 @@ Still having trouble opening it
 ![image](https://github.com/user-attachments/assets/a616c5d0-00a8-4fcb-834e-e40793efd038)
 
 
+***
+
+## Troubleshooting
+
+![image](https://github.com/user-attachments/assets/226fa974-b494-4b30-8474-111ad335c535)
+
+Keep getting an error `All TAP-Windows adapters on this system are currently in use`
+
 
 
 
