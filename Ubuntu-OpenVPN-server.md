@@ -405,7 +405,57 @@ Save and close the file
 With this, the OpenVPN server will be able to forward incoming traffic from one ethernet device to another, makes sure the server can direct traffic from clients that connect on the virtual VPN interface out over its other physical ethernet devices, and will route all web traffic from the client via the server’s IP address, and the client’s public IP address will effectively be hidden.
 
 
+## `On fw-mgmt VM`
+
 ### `Firewall Configuration`
+
+```
+set firewall name LAN-to-MGMT rule 100 action accept
+set firewall name LAN-to-MGMT rule 100 description "allow 1194/tcp from LAN to MGMT02"
+set firewall name LAN-to-MGMT rule 100 destination port 1194
+set firewall name LAN-to-MGMT rule 100 destination address 172.16.200.10
+set firewall name LAN-to-MGMT rule 100 protocol tcp
+```
+
+![image](https://github.com/user-attachments/assets/009377e9-ae30-4357-83cd-301e261f7173)
+
+```
+set firewall name MGMT-to-LAN rule 100 action accept
+set firewall name MGMT-to-LAN rule 100 description "Allow OpenVPN from MGMT02 to Jump"
+set firewall name MGMT-to-LAN rule 100 destination address 172.16.150.12
+set firewall name MGMT-to-LAN rule 100 destination port 1194
+set firewall name MGMT-to-LAN rule 100 protocol tcp
+set firewall name MGMT-to-LAN rule 100 source address 172.16.200.10
+```
+
+![image](https://github.com/user-attachments/assets/7ca05249-22d1-4a63-bbbf-57680a6cff03)
+
+
+## `On the Jump VM`
+
+### `Starting OpenVPN`
+
+OpenVPN runs as a systemd service, so use systemctl to manage it. Configure OpenVPN to start up at boot to connect to the VPN at any time as long as the server is running.
+
+To do this, enable the OpenVPN service by adding it to systemctl
+
+```
+cd
+
+sudo systemctl -f enable openvpn-server@server.service
+```
+
+Then start the OpenVPN service
+
+```
+sudo systemctl start openvpn-server@server.service
+```
+
+Double check that the OpenVPN service is active
+
+```
+sudo systemctl status openvpn-server@server.service
+```
 
 
 
