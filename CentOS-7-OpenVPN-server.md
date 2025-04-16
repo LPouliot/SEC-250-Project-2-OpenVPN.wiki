@@ -188,3 +188,12 @@ Download the latest OpenVPN GUI, and import your .ovpn file (or place it in the 
 
 ![image](https://github.com/user-attachments/assets/d089edf3-b454-4baf-b027-a7602f880737)
 
+## Edge01 FW rules
+
+Add rules for port 1194 udp on WAN-to-DMZ (or to wherever your Jump is) as well as nat destination rules, like so:
+
+![image](https://github.com/user-attachments/assets/c72555a5-ebe1-43d6-b16e-8ea215e3ab55)
+
+![image](https://github.com/user-attachments/assets/a2e3f1c8-7d2a-49b1-85f0-5754128b4c77)
+
+
