@@ -105,10 +105,86 @@ cp /etc/openvpn/easy-rsa/openssl-1.0.0.cnf /etc/openvpn/easy-rsa/openssl.cnf
 
 ## Firewall on Jump
 
+Get the firewall zones
+
 <img width="688" alt="Screenshot 2025-04-14 at 1 34 53 PM" src="https://github.com/user-attachments/assets/03bf6ce1-dc03-45fd-925d-0236f9b94b54" />
 
+Add the openvpn service to the firewall
+
+```
 sudo firewall-cmd --zone=public --add-service openvpn
 sudo firewall-cmd --zone=public --add-service openvpn --permanent
+```
 
 Check the services in that zone
  - `sudo firewall-cmd --list-services --zone=public`
+
+Add the masquerade
+```
+sudo firewall-cmd --add-masquerade
+sudo firewall-cmd --permanent --add-masquerade
+sudo firewall-cmd --query-masquerade #Check if it was added correctly
+```
+
+Forward routing to your OpenVPN subnet. Create a varaible that represents the primary network interface use by the server, then use that variable to add the routing route:
+```
+SHARK=$(ip route get 8.8.8.8 | awk 'NR==1 {print $(NF-2)}')
+sudo firewall-cmd --permanent --direct --passthrough ipv4 -t nat -A POSTROUTING -s 10.8.0.0/24 -o $SHARK -j MASQUERADE
+```
+
+And finally, reload the firewall `sudo firewall-cmd --reload`
+
+Enable ip forwarding in `/etc/sysctl.conf`
+ - `net.ipv4.ip_forward = 1`
+
+Restart the network service:
+ - `sudo systemctl restart network.service`
+
+## Starting OpenVPN
+
+Enable and start the service
+```
+sudo systemctl -f enable openvpn@server.service
+sudo systemctl start openvpn@server.service
+sudo systemctl status openvpn@server.service
+```
+
+## Configuring the Client
+
+Copy all of the keys and certs below over to the client, and make note of where you put them. I just put them in a folder called OpenVPN in my user's home directory
+
+```
+/etc/openvpn/easy-rsa/keys/ca.crt
+/etc/openvpn/easy-rsa/keys/client.crt
+/etc/openvpn/easy-rsa/keys/client.key
+/etc/openvpn/myvpn.tlsauth
+```
+
+> I did this by ssh-ing to jump, cat-ing the files, and copying the output to identically named files in traveler
+
+Then create a file called `client.ovpn` with the following contents:
+
+```
+client
+tls-client
+ca /path/to/ca.crt
+cert /path/to/client.crt
+key /path/to/client.key
+tls-crypt /path/to/myvpn.tlsauth
+remote-cert-eku "TLS Web Client Authentication"
+proto udp
+remote your_server_ip 1194 udp
+dev tun
+topology subnet
+pull
+user nobody
+group nobody
+```
+Download the latest OpenVPN GUI, and import your .ovpn file (or place it in the config folder) and connect
+
+![image](https://github.com/user-attachments/assets/f7bdc4b8-c5b9-4ac3-9f03-c50758fdc065)
+
+![image](https://github.com/user-attachments/assets/8c0f168f-ef03-4f37-a1e3-ca74a730488b)
+
+![image](https://github.com/user-attachments/assets/d089edf3-b454-4baf-b027-a7602f880737)
+
