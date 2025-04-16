@@ -9,10 +9,12 @@ I followed this tutorial, but I will also document everything I do: https://www.
 ## Step 1: Installing OpenVPN
 
 Update jump and install OpenVPM
-- `sudo yum update -y`
-- `sudo yum install epel-release -y`
-- `sudo yum update -y`
-- `sudo yum install -y openvpn wget`
+```
+sudo yum update -y
+sudo yum install epel-release -y
+sudo yum update -y
+sudo yum install -y openvpn wget
+```
 
 Download easy-rsa with wget and extract the file
 - `wget -O /tmp/easyrsa https://github.com/OpenVPN/easy-rsa-old/archive/2.3.3.tar.gz`
