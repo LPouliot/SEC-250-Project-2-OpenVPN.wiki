@@ -620,6 +620,28 @@ Output
 
 ![image](https://github.com/user-attachments/assets/7006df1e-952d-41db-8258-9805d42ad7c8)
 
+***
+
+## Troubleshooting - Traveler will not sftp into Jump 
+
+Will have to make a new firewall rule on 
+
+### `EDGE VM`
+
+```
+set firewall name WAN-to-LAN rule 110 action accept
+set firewall name WAN-to-LAN rule 110 description "Allow SSH from Traveler to Jump"
+set firewall name WAN-to-LAN rule 110 destination address 172.16.150.12
+set firewall name WAN-to-LAN rule 110 destination port 22
+set firewall name WAN-to-LAN rule 110 protocol tcp
+set firewall name WAN-to-LAN rule 110 source address 10.0.17.2
+set firewall name WAN-to-LAN rule 110 state new enable
+set firewall name WAN-to-LAN rule 110 state established enable
+set firewall name WAN-to-LAN rule 110 state related enable
+```
+
+***
+
 ## `On Traveler VM`
 
 ### `Installing the Client Configuration`
