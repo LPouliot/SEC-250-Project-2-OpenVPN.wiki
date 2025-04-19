@@ -419,8 +419,9 @@ With this, the OpenVPN server will be able to forward incoming traffic from one 
 set firewall name LAN-to-WAN rule 100 action accept
 set firewall name LAN-to-WAN rule 100 description "Allow 1194/tcp from LAN to Traveler"
 set firewall name LAN-to-WAN rule 100 destination port 1194
-set firewall name LAN-to-WAN rule 100 destination address 10.0.17.2
+set firewall name LAN-to-WAN rule 100 destination address 10.0.17.40
 set firewall name LAN-to-WAN rule 100 protocol tcp
+
 ```
 
 
@@ -430,10 +431,8 @@ set firewall name WAN-to-LAN rule 100 description "Allow OpenVPN from Traveler t
 set firewall name WAN-to-LAN rule 100 destination address 172.16.150.12
 set firewall name WAN-to-LAN rule 100 destination port 1194
 set firewall name WAN-to-LAN rule 100 protocol tcp
-set firewall name WAN-to-LAN rule 100 source address 10.0.17.2
+set firewall name WAN-to-LAN rule 100 source address 10.0.17.40
 ```
-
-
 
 ## `On the Jump VM`
 
@@ -652,14 +651,6 @@ Get-Service OpenVPNService
 Start-Service OpenVPNService
 ```
 
-Adding the Client1 file 
-
-![image](https://github.com/user-attachments/assets/b6cce04c-4b7f-4461-9aa4-1da67f14c94b)
-
-![image](https://github.com/user-attachments/assets/f999d435-f3a9-4839-8c85-258f934aed71)
-
-![image](https://github.com/user-attachments/assets/fe40540f-403b-497d-acae-72378a7c2392)
-
 Then try and connect OpenVPN
 
 ![image](https://github.com/user-attachments/assets/51d45570-5a24-4337-bdf0-c5073a717005)
@@ -669,20 +660,24 @@ Then try and connect OpenVPN
 
 ## Troubleshooting
 
-![image](https://github.com/user-attachments/assets/226fa974-b494-4b30-8474-111ad335c535)
+![image](https://github.com/user-attachments/assets/3846cc6e-7e9b-4c58-a999-0aef0928750a)
 
-Keep getting an error `All TAP-Windows adapters on this system are currently in use`
-
-Had to install TAP-Windows for OpenVPN 
-* The Installation for tap 9.21.2 on powershell and placing it within the downloads folder
+Added a new destination rule on `EDGE`, to ensure the connection was not being blocked 
 
 ```
-Invoke-WebRequest -Uri "https://swupdate.openvpn.org/community/releases/tap-windows-9.21.2.exe" -OutFile "C:\Users\[user]\Downloads\tap-windows-9.21.2.exe"
+set nat destination rule 110 description “VPN to JUMP”
+set nat destination rule 110 destination port 1194
+set nat destination rule 110 inbound-interface eth0
+set nat destination rule 110 protocol tcp
+set nat destination rule 110 translation address 172.16.150.12
+set nat destination rule 110 translation port 1194
 ```
 
-Then, to start the installer, go to \Users\[client user]\Downloads\
-* Find tap-windows-9.21.2.exe
-* Click on it to run Administrator before installing 
+Then, client1.ovpn is on Traveler, and the remote line is changed. It is trying to connect to 172.16.150.12, which it cannot connect to 172 address. Change this to 10.0.7.140 instead.
+
+![image](https://github.com/user-attachments/assets/a436c73c-ae84-4e88-98f8-e9daf75bae0a)
+
+![image](https://github.com/user-attachments/assets/9d4df105-ba50-4f0e-9928-40575ada85af)
 
 Then try and connect again 
 
