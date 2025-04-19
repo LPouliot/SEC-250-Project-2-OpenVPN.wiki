@@ -687,6 +687,15 @@ should now be green
 
 ![image](https://github.com/user-attachments/assets/b8ced458-b3ce-43c5-86a0-e85b4d8f0883)
 
+## `Invoke an SSH connection from traveler to jump`
+
+Now, follow the steps taken from the last lab
+
+```
+ssh -L [chosen port]:172.16.200.11:3389 [jump user]@10.0.17.[wan ip] -i .ssh\id_rsa
+```
+
+![image](https://github.com/user-attachments/assets/c84d54c7-c937-499c-86e1-90891fac3af2)
 
 
 
