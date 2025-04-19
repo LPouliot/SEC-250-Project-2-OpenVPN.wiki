@@ -417,10 +417,10 @@ With this, the OpenVPN server will be able to forward incoming traffic from one 
 
 ```
 set firewall name LAN-to-WAN rule 100 action accept
-set firewall name LAN-to-WAN rule 100 description "allow 1194/tcp from LAN to Traveler"
+set firewall name LAN-to-WAN rule 100 description "Allow 1194/tcp from LAN to Traveler"
 set firewall name LAN-to-WAN rule 100 destination port 1194
-set firewall name LAN-to-WAN rule 100 destination address 10.0.17.40
-set firewall name LAN-to-Wan rule 100 protocol tcp
+set firewall name LAN-to-WAN rule 100 destination address 10.0.17.2
+set firewall name LAN-to-WAN rule 100 protocol tcp
 ```
 
 
@@ -430,7 +430,7 @@ set firewall name WAN-to-LAN rule 100 description "Allow OpenVPN from Traveler t
 set firewall name WAN-to-LAN rule 100 destination address 172.16.150.12
 set firewall name WAN-to-LAN rule 100 destination port 1194
 set firewall name WAN-to-LAN rule 100 protocol tcp
-set firewall name WAN-to-LAN rule 100 source address 10.0.17.40
+set firewall name WAN-to-LAN rule 100 source address 10.0.17.2
 ```
 
 
@@ -530,10 +530,6 @@ Locate the remote directive. This points the client to the OpenVPN server addres
 Be sure that the protocol matches the value being used in the server configuration
 
 ![image](https://github.com/user-attachments/assets/f2205d66-c5f8-46d5-944f-14a79ce7d771)
-
-Uncomment the user and group directives by removing the ; sign at the beginning of each line
-
-![image](https://github.com/user-attachments/assets/678c27c8-a66b-4d62-b230-431483035456)
 
 Find the directives that set the ca, cert, and key. Comment out these directives
 
